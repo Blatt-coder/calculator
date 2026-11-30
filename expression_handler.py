@@ -1,18 +1,51 @@
 import stack
+import operators as ops
+
 class ExpressionParser:
+    # Every symbol that maps to exactly one operator
+    OPERATORS = {
+        '+': ops.AddOperator(),
+        '*': ops.MultiplyOperator(),
+        '/': ops.DivideOperator(),
+        '^': ops.PowerOperator(),
+        '%': ops.ModuloOperator(),
+        '$': ops.MaxOperator(),
+        '&': ops.MinOperator(),
+        '@': ops.AvgOperator(),
+        '~': ops.TildaOperator(),
+        '!': ops.FactorialOperator(),
+    }
+
     def __init__(self, expression: str):
         self.expression = expression
         self.tokens = []
         self.operand_stack = stack.Stack()
         self.operator_stack = stack.Stack()
 
+
+
     @staticmethod
-    def is_number(s: str) -> bool:
+    def is_number(token: str) -> bool:
         try:
-            float(s)
+            float(token)
             return True
         except ValueError:
             return False
+
+    @staticmethod
+    def is_operator(token: str, prev_token: str) -> ops.Operator:
+        if token == '-':
+            if prev_token is None or prev_token == '(':
+                return ops.SubUnaryOperator()
+            if prev_token is not None and (
+                    ExpressionParser.is_number(prev_token) or prev_token in (')', '!')
+            ):
+                return ops.SubOperator()
+            return ops.SignOperator()
+        op = ExpressionParser.OPERATORS.get(token)
+        if op is None:
+            raise ValueError(f"Unknown operator: '{token}'")
+        return op
 
     def tokenize(self, expression: str) -> list:
         """
