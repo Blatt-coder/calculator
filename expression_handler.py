@@ -6,6 +6,13 @@ class ExpressionParser:
         self.operand_stack = stack.Stack()
         self.operator_stack = stack.Stack()
 
+    @staticmethod
+    def is_number(s: str) -> bool:
+        try:
+            float(s)
+            return True
+        except ValueError:
+            return False
 
     def tokenize(self, expression: str) -> list:
         """
@@ -29,10 +36,12 @@ class ExpressionParser:
 
         return self.tokens
 
+    # def evaluate(self, tokens:list) -> float:
+    #     for token in tokens:
+    #         if token.isdigit() or token == '.':
 
 
-
-ep = ExpressionParser("3+23+87*^^-+1234")
+ep = ExpressionParser("3+23+8.77*^^-+1234")
 print(ep.tokens)
 ep.tokens = ep.tokenize(ep.expression)
 print(ep.tokens)
