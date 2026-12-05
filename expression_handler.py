@@ -1,7 +1,8 @@
 import stack
 import operators as ops
+from syntax_validator import SyntaxValidator, ExpressionSyntaxError
 
-class ExpressionParser:
+class ExpressionHandler:
     # Every symbol that maps to exactly one operator
     OPERATORS = {
         '+': ops.AddOperator(),
@@ -48,11 +49,11 @@ class ExpressionParser:
             if prev_token is None or prev_token == '(':
                 return ops.SubUnaryOperator()
             if prev_token is not None and (
-                    ExpressionParser.is_number(prev_token) or prev_token in (')', '!')
+                    ExpressionHandler.is_number(prev_token) or prev_token in (')', '!')
             ):
                 return ops.SubOperator()
             return ops.SignOperator()
-        op = ExpressionParser.OPERATORS.get(token)
+        op = ExpressionHandler.OPERATORS.get(token)
         if op is None:
             raise ValueError(f"token '{token}' is not recognized")
         else:
@@ -110,7 +111,7 @@ class ExpressionParser:
     def evaluate(self, tokens: list) -> float:
         for i in range(1, len(tokens)):
             token = tokens[i]
-            if ExpressionParser.is_number(token):
+            if ExpressionHandler.is_number(token):
                 self.operand_stack.push(float(token))
             elif token == '(':
                 self.operator_stack.push(token)
@@ -119,7 +120,7 @@ class ExpressionParser:
                     self.calc(self.operator_stack.pop())
                 self.operator_stack.pop()  # discard the '('
             else:
-                cur_op = ExpressionParser.get_operator(token, tokens[i - 1])
+                cur_op = ExpressionHandler.get_operator(token, tokens[i - 1])
                 if isinstance(cur_op, ops.UnaryOperator) and not cur_op.is_postfix:
                     self.operator_stack.push(cur_op)  # prefix: operand not read yet
                 else:
@@ -136,7 +137,13 @@ class ExpressionParser:
         return self.operand_stack.pop()
 
 
-expr = input("enter the expression you wish to calculate: ")
-ep = ExpressionParser(expr)
-print(ep.tokenize(expr))
-print(ep.evaluate(ep.tokens))
+validator = SyntaxValidator()
+while True:
+    expr = input("enter the expression you wish to calculate: ")
+    try:
+        eh = ExpressionHandler(expr)
+        tokens = eh.tokenize(expr)
+        validator.validate(tokens)
+        print(eh.evaluate(tokens))
+    except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
+        print(f"Error: {e}")
