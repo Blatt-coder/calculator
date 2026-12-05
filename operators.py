@@ -25,7 +25,10 @@ class BinaryOperator(Operator):
     associativity = "left"
     def apply(self, op1: float, op2: float) -> float:
         self._validate_numbers(op1, op2)
-        return self._calculate(op1, op2)
+        result = self._calculate(op1, op2)
+        if abs(result) == float('inf'):
+            raise OverflowError(f"Result of {self.symbol} is too large")
+        return result
 
     @abstractmethod
     def _calculate(self, op1: float, op2: float) -> float:
@@ -140,7 +143,7 @@ class FactorialOperator(UnaryOperator):
         res = 1
         for i in range(2, int(op1)+1):
             res *= i
-        return res
+        return float(res)
 
 class SignOperator(UnaryOperator):
     """'-' right after another operator.
