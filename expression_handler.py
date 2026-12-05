@@ -65,7 +65,7 @@ class ExpressionHandler:
         3. make sure tokens regard the whole operand number,
         not separate digits
         """
-        expression = expression.replace(' ', '')
+        expression = ''.join(expression.split())
         num_buffer = ""
         self.tokens.append(None) # make tokens[0] None to later enable unary sub check
         for char in expression:
