@@ -3,13 +3,18 @@ from abc import ABC, abstractmethod
 class Operator(ABC):
     @property
     @abstractmethod
-    def priority(self) -> int:
-        pass
+    def priority(self) -> int: #each operator's priority level.
+        pass                    # e.g. priority(*) > priority(+)
 
     @property
     @abstractmethod
     def symbol(self) -> str:
         pass
+
+    @property
+    @abstractmethod
+    def associativity(self) -> str: #binary operators, '!' are left associative
+        pass                        # unary operators are usually right associative
 
     def _validate_numbers(self, *args):
         for arg in args:
@@ -17,6 +22,7 @@ class Operator(ABC):
                 raise TypeError(f"Operator '{self.symbol}' requires numbers, got {type(arg).__name__}")
 
 class BinaryOperator(Operator):
+    associativity = 'left'
     def apply(self, op1: float, op2: float) -> float:
         self._validate_numbers(op1, op2)
         return self._calculate(op1, op2)
@@ -26,6 +32,8 @@ class BinaryOperator(Operator):
         pass
 
 class UnaryOperator(Operator):
+    is_postfix = False  # True for operators written after their operand, e.g. 3!
+
     def apply(self, op1: float) -> float:
         self._validate_numbers(op1)
         return self._calculate(op1)
@@ -47,10 +55,13 @@ class SubOperator(BinaryOperator):
         return op1 - op2
 
 class SubUnaryOperator(UnaryOperator):
+    """'-' at the start of the expression or right after '('.
+     Example: -2^2 = -4"""
+    associativity = "right"
     priority = 1
     symbol = '-'
     def _calculate(self, op1: float) -> float:
-        return 0-op1
+        return 0 - op1
 
 class MultiplyOperator(BinaryOperator):
     priority = 2
@@ -68,11 +79,16 @@ class DivideOperator(BinaryOperator):
 
 class PowerOperator(BinaryOperator):
     priority = 3
-    symbol= '^'
+    symbol = '^'
     def _calculate(self, op1: float, op2: float) -> float:
-        if op1 < 0 and op2 != int(op2):
+        if op1 == 0 and op2 < 0:
+            raise ZeroDivisionError(f"Cannot apply {self.symbol}: zero base with negative exponent")
+        if op1 < 0 and not float(op2).is_integer():
             raise ValueError(f"Cannot apply {self.symbol}: negative base with fractional exponent")
-        return pow(op1, op2)
+        try:
+            return pow(op1, op2)
+        except OverflowError:
+            raise OverflowError(f"Result of {self.symbol} is too large") 
 
 class ModuloOperator(BinaryOperator):
     priority = 4
@@ -101,25 +117,35 @@ class AvgOperator(BinaryOperator):
         return (op1+op2)/2
 
 class TildaOperator(UnaryOperator):
+    associativity = "right"
     priority = 6
     symbol = '~'
     def _calculate(self, op1: float) -> float:
         return 0-op1
 
 class FactorialOperator(UnaryOperator):
+    associativity = "left"
     priority = 6
     symbol = '!'
+    is_postfix = True
+    MAX_INPUT = 170  # 171! is too big for a float
+
     def _calculate(self, op1: float) -> float:
-        if op1 < 0 or op1 != int(op1):
+        if op1 < 0 or not float(op1).is_integer():  # is_integer() is False for inf/nan
             raise ValueError(f"Factorial requires a non-negative integer, got {op1}")
+        if op1 > self.MAX_INPUT:
+            raise OverflowError(f"Factorial input too large (max {self.MAX_INPUT}), got {op1}")
         res = 1
         for i in range(2, int(op1)+1):
             res *= i
         return res
 
 class SignOperator(UnaryOperator):
+    """'-' right after another operator.
+    Example: 2*-3. Binds tighter than everything."""
+    associativity = "right"
     priority = 7
     symbol = '-'
     def _calculate(self, op1: float) -> float:
-        return 0-op1
+        return 0 - op1
 
