@@ -1,6 +1,5 @@
 import stack
 import operators as ops
-from syntax_validator import SyntaxValidator, ExpressionSyntaxError
 
 class ExpressionHandler:
     # Every symbol that maps to exactly one operator
@@ -66,7 +65,7 @@ class ExpressionHandler:
         3. make sure tokens regard the whole operand number,
         not separate digits
         """
-        expression = expression.replace(' ', '')
+        expression = ''.join(expression.split())
         num_buffer = ""
         self.tokens.append(None) # make tokens[0] None to later enable unary sub check
         for char in expression:
@@ -137,13 +136,3 @@ class ExpressionHandler:
         return self.operand_stack.pop()
 
 
-validator = SyntaxValidator()
-while True:
-    expr = input("enter the expression you wish to calculate: ")
-    try:
-        eh = ExpressionHandler(expr)
-        tokens = eh.tokenize(expr)
-        validator.validate(tokens)
-        print(eh.evaluate(tokens))
-    except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
-        print(f"Error: {e}")
