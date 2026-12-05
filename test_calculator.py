@@ -1,0 +1,220 @@
+
+import pytest
+
+from expression_handler import ExpressionHandler
+from syntax_validator import SyntaxValidator
+from expression_syntax_error import ExpressionSyntaxError
+
+
+def calculate(expression):
+    """Runs the full pipeline: tokenize -> validate -> evaluate."""
+    handler = ExpressionHandler(expression)
+    tokens = handler.tokenize(expression)
+    SyntaxValidator().validate(tokens)
+    return handler.evaluate(tokens)
+
+
+
+# 1. Invalid inputs (5)
+
+def test_two_binary_operators_in_a_row():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3^*2")
+
+
+def test_random_string():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("hello")
+
+
+def test_empty_input():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("")
+
+
+def test_only_spaces_and_tabs():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("   \t  \t ")
+
+
+def test_forbidden_symbol():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("5 # 2")
+
+
+
+# 2. Simple expressions (15)
+
+def test_basic_arithmetic():
+    assert calculate("2+3") == 5
+    assert calculate("7-4") == 3
+    assert calculate("3*4") == 12
+    assert calculate("8/2") == 4
+
+
+def test_power_and_modulo():
+    assert calculate("2^3") == 8
+    assert calculate("10%3") == 1
+
+
+def test_max_min_average():
+    assert calculate("3$5") == 5
+    assert calculate("3&5") == 3
+    assert calculate("4@6") == 5
+
+
+def test_tilde_and_factorial():
+    assert calculate("~4") == -4
+    assert calculate("4!") == 24
+    assert calculate("0!") == 1
+
+
+def test_three_kinds_of_minus():
+    assert calculate("-3+5") == 2
+    assert calculate("(-4)*2") == -8
+    assert calculate("2*-3") == -6
+
+
+
+# 3. Complex expressions (20), each at least 20 characters
+
+def test_complex_examples_from_assignment():
+    assert calculate("2 + --(3 + 4) * 2^2 - 6/3") == 28
+    assert calculate("((2 + 3) * 4) - (6 / 2) + 5^2") == 42
+    assert calculate("10 + 2 * (3 + 4) - (8 % 3)^2") == 20
+    assert calculate("2 + (-2)^2 * (3 + 1)") == 18
+
+
+def test_complex_priorities():
+    assert calculate("2 ^ 3 ^ 2 - 100 * (4 $ 5)") == 12
+    assert calculate("(5 @ 15) * 2 - 3! + ~(2 ^ 2)") == 10
+    assert calculate("-2 ^ 2 + (3 & 7) * 4 - 1") == 7
+    assert calculate("((1 + 2) * (3 + 4)) % 5 + 10") == 11
+    assert calculate("~(3!) + 4! / (2 + 2) * 3") == 12
+    assert calculate("100 / (2 ^ 2 * 5) - 3 * 2 + 1") == 0
+    assert calculate("2 * -3 + 4 * --2 - (-(5))") == 7
+    assert calculate("(7 - 2) ! + (8 $ 3 & 6) @ 2") == 124
+    assert calculate("~-3! * 2 + 10 % 4 ^ 2") == 16
+    assert calculate("(2 + 3) * (4 - 1) $ (10 & 20)") == 50
+    assert calculate("5 - 3 - 2 + 8 / 4 / 2 * 3") == 3
+    assert calculate("-(2 + 3) ^ 2 + ~(4 - 6) * 3") == -19
+
+
+def test_complex_decimals_and_nesting():
+    assert calculate("1.5 * 4 + 0.25 * 8 - 2.5 / 0.5") == 3
+    assert calculate("((((2 + 3)))) * ((1 + 1) ^ 3)") == 40
+    assert calculate("3 + 4 * 2 / (1 - 5) ^ 2 ^ 3") == 3.0001220703125
+    assert calculate("(1 + 2 + 3 + 4) ! / 10 ! + 0.5") == 1.5
+
+
+
+# 4. Edge cases - valid
+
+def test_equal_priority():
+    assert calculate("8 / 4 / 2") == 1     # left to right
+    assert calculate("10 - 4 - 3") == 3    # left to right
+    assert calculate("3 $ 1 & 2") == 2     # (3 $ 1) & 2
+    assert calculate("2 ^ 3 ^ 2") == 512   # ^ is right to left
+
+
+def test_minus_sequences():
+    assert calculate("---3") == -3
+    assert calculate("2 - - - 3") == -1    # 2 - (-(-3))
+    assert calculate("-2 ^ 2") == -4
+    assert calculate("(-2) ^ 2") == 4
+    assert calculate("2 ^ -2") == 0.25
+
+
+def test_tilde_with_factorial():
+    assert calculate("~-3") == 3
+    assert calculate("~(-3)!") == 6        # (~(-3))!
+    assert calculate("-3!") == -6          # -(3!)
+    assert calculate("3!!") == 720         # (3!)!
+
+
+def test_nested_parentheses_and_whitespace():
+    assert calculate("((((5))))") == 5
+    assert calculate("((2 + (3 * (4 - 1))) * 2)") == 22
+    assert calculate("  2\t+\t3  ") == 5
+
+
+
+# 5. Edge cases - syntax errors (table from the assignment)
+
+def test_invalid_plus():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("+2")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("2++2")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("2-+2")
+
+
+def test_invalid_tilde():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("-~3")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("--~--3")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("~~3")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("4~@3")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3~")
+
+
+def test_invalid_parentheses():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("()")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("2+[3]")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("(3")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3)")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("2(3)")
+
+
+def test_invalid_number():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("1.2.3")
+
+
+
+# 6. Edge cases - math errors
+
+def test_division_by_zero():
+    with pytest.raises(ZeroDivisionError):
+        calculate("2/0")
+    with pytest.raises(ZeroDivisionError):
+        calculate("5%0")
+    with pytest.raises(ZeroDivisionError):
+        calculate("0^-1")
+
+
+def test_invalid_factorial():
+    with pytest.raises(ValueError):
+        calculate("2--3!")
+    with pytest.raises(ValueError):
+        calculate("~--3!")
+    with pytest.raises(ValueError):
+        calculate("(-3)!")
+    with pytest.raises(ValueError):
+        calculate("2.5!")
+
+
+def test_negative_base_fractional_exponent():
+    with pytest.raises(ValueError):
+        calculate("(-8)^(1/3)")
+
+
+def test_too_large():
+    with pytest.raises(OverflowError):
+        calculate("171!")
+    with pytest.raises(OverflowError):
+        calculate("10^400")
+    with pytest.raises(OverflowError):
+        calculate("10^308*10")
+    with pytest.raises(OverflowError):
+        calculate("1" + "0" * 400)

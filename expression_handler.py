@@ -111,7 +111,10 @@ class ExpressionHandler:
         for i in range(1, len(tokens)):
             token = tokens[i]
             if ExpressionHandler.is_number(token):
-                self.operand_stack.push(float(token))
+                value = float(token)
+                if abs(value) == float('inf'):
+                    raise OverflowError(f"number '{token[:15]}...' is too large")
+                self.operand_stack.push(value)
             elif token == '(':
                 self.operator_stack.push(token)
             elif token == ')':
