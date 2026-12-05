@@ -1,8 +1,10 @@
 from expression_syntax_error import ExpressionSyntaxError
 from syntax_validator import SyntaxValidator
 from expression_handler import ExpressionHandler
+from tokenizer import Tokenizer
 
 if __name__ == "__main__":
+    tokenizer = Tokenizer()
     validator = SyntaxValidator()
     while True:
         try:
@@ -13,7 +15,7 @@ if __name__ == "__main__":
 
         try:
             eh = ExpressionHandler(expr)
-            tokens = eh.tokenize(expr)
+            tokens = tokenizer.tokenize(expr)
             validator.validate(tokens)
             print(eh.evaluate(tokens))
         except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:

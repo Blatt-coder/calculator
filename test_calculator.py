@@ -4,12 +4,12 @@ import pytest
 from expression_handler import ExpressionHandler
 from syntax_validator import SyntaxValidator
 from expression_syntax_error import ExpressionSyntaxError
-
+from tokenizer import Tokenizer
 
 def calculate(expression):
     """Runs the full pipeline: tokenize -> validate -> evaluate."""
     handler = ExpressionHandler(expression)
-    tokens = handler.tokenize(expression)
+    tokens = Tokenizer().tokenize(expression)
     SyntaxValidator().validate(tokens)
     return handler.evaluate(tokens)
 
