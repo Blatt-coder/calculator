@@ -13,7 +13,7 @@ class Operator(ABC):
 
     @property
     @abstractmethod
-    def associativity(self) -> str: #binary operators, '!' are left associative
+    def associativity(self) -> str: #binary operators (except ^), '!' are left associative
         pass                        # unary operators are usually right associative
 
     def _validate_numbers(self, *args):
@@ -22,7 +22,7 @@ class Operator(ABC):
                 raise TypeError(f"Operator '{self.symbol}' requires numbers, got {type(arg).__name__}")
 
 class BinaryOperator(Operator):
-    associativity = 'left'
+    associativity = "left"
     def apply(self, op1: float, op2: float) -> float:
         self._validate_numbers(op1, op2)
         return self._calculate(op1, op2)
@@ -32,6 +32,7 @@ class BinaryOperator(Operator):
         pass
 
 class UnaryOperator(Operator):
+    associativity = "right"
     is_postfix = False  # True for operators written after their operand, e.g. 3!
 
     def apply(self, op1: float) -> float:
@@ -78,6 +79,7 @@ class DivideOperator(BinaryOperator):
         return op1 / op2
 
 class PowerOperator(BinaryOperator):
+    associativity = "right"
     priority = 3
     symbol = '^'
     def _calculate(self, op1: float, op2: float) -> float:
@@ -88,7 +90,7 @@ class PowerOperator(BinaryOperator):
         try:
             return pow(op1, op2)
         except OverflowError:
-            raise OverflowError(f"Result of {self.symbol} is too large") 
+            raise OverflowError(f"Result of {self.symbol} is too large")
 
 class ModuloOperator(BinaryOperator):
     priority = 4

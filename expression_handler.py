@@ -37,7 +37,7 @@ class ExpressionParser:
             return False
 
     @staticmethod
-    def is_operator(token: str, prev_token: str) -> ops.Operator:
+    def get_operator(token: str, prev_token: str) -> ops.Operator:
         """
         check whether a token is an operator using the classes operators dict
         performs separate checks if token is '-' to ensure correct operator
@@ -57,21 +57,6 @@ class ExpressionParser:
             raise ValueError(f"token '{token}' is not recognized")
         else:
             return op
-
-    def calc(self, op):
-        """
-        1. checks which type of operator we are calculating (Unary/Binary)
-        2. pops operands from operands stack, calculates using the method from operator
-        3. pushes the result back into the operands stack/
-        """
-        if op is ops.UnaryOperator:
-            res = op.apply(self.operand_stack.pop())
-            self.operand_stack.push(res)
-        elif op is ops.BinaryOperator:
-            num1 = self.operand_stack.pop()
-            num2 = self.operand_stack.pop()
-            res = op.apply(num2, num1)
-            self.operand_stack.push(res)
 
     def tokenize(self, expression: str) -> list:
         """
@@ -96,28 +81,60 @@ class ExpressionParser:
 
         return self.tokens
 
-    def evaluate(self, tokens:list) -> float:
+    def calc(self, op):
+        """
+        1. checks which type of operator we are calculating (Unary/Binary)
+        2. pops operands from operands stack, calculates using the method from operator
+        3. pushes the result back into the operands stack/
+        """
+        if isinstance (op, ops.UnaryOperator):
+            res = op.apply(self.operand_stack.pop())
+            self.operand_stack.push(res)
+        else:
+            num1 = self.operand_stack.pop()
+            num2 = self.operand_stack.pop()
+            res = op.apply(num2, num1)
+            self.operand_stack.push(res)
+
+    def should_pop(self, cur_op) -> bool:
+        """Should the operator on top of the stack be applied before cur_op?"""
+        if self.operator_stack.empty():
+            return False
+        top = self.operator_stack.top()
+        if top == '(':
+            return False
+        if top.priority > cur_op.priority:
+            return True
+        return top.priority == cur_op.priority and cur_op.associativity == 'left'
+
+    def evaluate(self, tokens: list) -> float:
         for i in range(1, len(tokens)):
-            if ExpressionParser.is_number(tokens[i]): #check if current token is operand
-                self.operand_stack.push(float(tokens[i]))
-            elif tokens[i] == '(':
-                self.operator_stack.push(tokens[i])
-            elif tokens[i] == ')':
-                op = self.operator_stack.pop()
-                self.calc(op)
+            token = tokens[i]
+            if ExpressionParser.is_number(token):
+                self.operand_stack.push(float(token))
+            elif token == '(':
+                self.operator_stack.push(token)
+            elif token == ')':
+                while self.operator_stack.top() != '(':
+                    self.calc(self.operator_stack.pop())
+                self.operator_stack.pop()  # discard the '('
             else:
-                cur_op = ExpressionParser.OPERATORS.get(tokens[i], tokens[i-1])
-                if cur_op is not None:
-                    while not self.operator_stack.empty() and self.operator_stack.top().priority >= cur_op.priority:
-                        op = self.operator_stack.pop()
-                        self.calc(op)
-                    self.operator_stack.push(cur_op)
+                cur_op = ExpressionParser.get_operator(token, tokens[i - 1])
+                if isinstance(cur_op, ops.UnaryOperator) and not cur_op.is_postfix:
+                    self.operator_stack.push(cur_op)  # prefix: operand not read yet
+                else:
+                    while self.should_pop(cur_op):
+                        self.calc(self.operator_stack.pop())
+                    if isinstance(cur_op, ops.UnaryOperator):
+                        self.calc(cur_op)  # postfix: apply right away
+                    else:
+                        self.operator_stack.push(cur_op)  # binary
+
         while not self.operator_stack.empty():
-            op = self.operator_stack.pop()
-            if op != '(':
-                self.calc(op)
+            self.calc(self.operator_stack.pop())
 
         return self.operand_stack.pop()
+
 
 expr = input("enter the expression you wish to calculate: ")
 ep = ExpressionParser(expr)
