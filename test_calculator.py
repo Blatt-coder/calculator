@@ -11,7 +11,7 @@ registry = build_registry()
 
 def calculate(expression):
     tokens = Tokenizer().tokenize(expression)
-    SyntaxValidator().validate(tokens)
+    SyntaxValidator(registry).validate(tokens)
     return Evaluator(registry).evaluate(tokens)
 
 

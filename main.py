@@ -25,7 +25,7 @@ def build_registry() -> OperatorRegistry:
 if __name__ == "__main__":
     registry = build_registry()
     tokenizer = Tokenizer()
-    validator = SyntaxValidator()
+    validator = SyntaxValidator(registry)
     evaluator = Evaluator(registry)
     calculator = Calculator(tokenizer, evaluator, validator)
     while True:

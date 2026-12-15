@@ -42,3 +42,6 @@ class OperatorRegistry:
         if prev_token is None or prev_token == '(':
             return self._unary_minus    # -2^2, (-3)
         return self._sign_minus          # 2*-3
+
+    def is_unary_minus(self, op: ops.Operator) -> bool:
+        return op is self._unary_minus or op is self._sign_minus
