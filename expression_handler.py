@@ -1,55 +1,13 @@
 import stack
 import operators as ops
+from operator_registry import OperatorRegistry
+from tokenizer import Tokenizer
+
 
 class Evaluator:
-    # Every symbol that maps to exactly one operator
-    OPERATORS = {
-        '+': ops.AddOperator(),
-        '*': ops.MultiplyOperator(),
-        '/': ops.DivideOperator(),
-        '^': ops.PowerOperator(),
-        '%': ops.ModuloOperator(),
-        '$': ops.MaxOperator(),
-        '&': ops.MinOperator(),
-        '@': ops.AvgOperator(),
-        '~': ops.TildaOperator(),
-        '!': ops.FactorialOperator(),
-    }
 
-
-    @staticmethod
-    def is_number(token: str) -> bool:
-        """
-        checks if token is a number (operand)
-        returns if check was positive
-        """
-        try:
-            float(token)
-            return True
-        except ValueError:
-            return False
-
-    @staticmethod
-    def get_operator(token: str, prev_token: str) -> ops.Operator:
-        """
-        check whether a token is an operator using the classes operators dict
-        performs separate checks if token is '-' to ensure correct operator
-        returns if check was positive and the operator type
-        """
-
-        if token == '-':
-            if prev_token is None or prev_token == '(':
-                return ops.SubUnaryOperator()
-            if prev_token is not None and (
-                    Evaluator.is_number(prev_token) or prev_token in (')', '!')
-            ):
-                return ops.SubOperator()
-            return ops.SignOperator()
-        op = Evaluator.OPERATORS.get(token)
-        if op is None:
-            raise ValueError(f"token '{token}' is not recognized")
-        else:
-            return op
+    def __init__(self, registry: OperatorRegistry):
+        self.registry = registry
 
 
     def calc(self, op, operand_stack):
@@ -83,7 +41,7 @@ class Evaluator:
         operand_stack = stack.Stack()
         for i in range(1, len(tokens)):
             token = tokens[i]
-            if Evaluator.is_number(token):
+            if Tokenizer.is_number(token):
                 value = float(token)
                 if abs(value) == float('inf'):
                     raise OverflowError(f"number '{token[:15]}...' is too large")
@@ -95,7 +53,7 @@ class Evaluator:
                     self.calc(operator_stack.pop(), operand_stack)
                 operator_stack.pop()  # discard the '('
             else:
-                cur_op = Evaluator.get_operator(token, tokens[i - 1])
+                cur_op = self.registry.get(token, tokens[i - 1])
                 if isinstance(cur_op, ops.UnaryOperator) and not cur_op.is_postfix:
                     operator_stack.push(cur_op)  # prefix: operand not read yet
                 else:

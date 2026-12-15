@@ -1,5 +1,17 @@
 class Tokenizer:
 
+    @staticmethod
+    def is_number(token: str) -> bool:
+        """
+        checks if token is a number (operand)
+        returns if check was positive
+        """
+        try:
+            float(token)
+            return True
+        except ValueError:
+            return False
+
     def tokenize(self, expression: str) -> list:
         """
         1. remove white space
