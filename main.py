@@ -1,3 +1,4 @@
+from calculator import Calculator
 from expression_syntax_error import ExpressionSyntaxError
 from syntax_validator import SyntaxValidator
 from expression_handler import Evaluator
@@ -7,6 +8,7 @@ if __name__ == "__main__":
     tokenizer = Tokenizer()
     validator = SyntaxValidator()
     evaluator = Evaluator()
+    calculator = Calculator(tokenizer, evaluator, validator)
     while True:
         try:
             expr = input("(ctrl+d to exit) \nenter the expression you wish to calculate:  ")
@@ -15,9 +17,6 @@ if __name__ == "__main__":
             break
 
         try:
-
-            tokens = tokenizer.tokenize(expr)
-            validator.validate(tokens)
-            print(evaluator.evaluate(tokens))
+            calculator.calculate(expr)
         except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
             print(f"Error: {e}")
