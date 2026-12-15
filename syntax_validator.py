@@ -1,4 +1,6 @@
+import operators as ops
 from expression_syntax_error import ExpressionSyntaxError
+from operator_registry import OperatorRegistry
 
 class SyntaxValidator:
     START = "start"
@@ -7,16 +9,16 @@ class SyntaxValidator:
     CLOSE = ")"
     BINARY = "binary"
     UNARY_MINUS = "unary minus"
-    TILDA = "~"
-    FACTORIAL = "!"
+    PREFIX = "~"
+    POSTFIX = "!"
     END = "end"
     BINARY_SYMBOLS = {'+', '*', '/', '^', '%', '$', '&', '@'}
 
     # categories that finish an operand: a '-' after these is binary
-    OPERAND_END = {NUMBER, CLOSE, FACTORIAL}
+    OPERAND_END = {NUMBER, CLOSE, POSTFIX}
 
     # categories that can begin an operand
-    OPERAND_START = {NUMBER, OPEN, UNARY_MINUS, TILDA}
+    OPERAND_START = {NUMBER, OPEN, UNARY_MINUS, PREFIX}
 
     # which categories may follow each category
     ALLOWED_AFTER = {
@@ -24,13 +26,16 @@ class SyntaxValidator:
         OPEN: OPERAND_START,
         BINARY: OPERAND_START,
         UNARY_MINUS: {NUMBER, OPEN, UNARY_MINUS},
-        TILDA: {NUMBER, OPEN, UNARY_MINUS},
-        NUMBER: {BINARY, CLOSE, FACTORIAL, END},
-        CLOSE: {BINARY, CLOSE, FACTORIAL, END},
-        FACTORIAL: {BINARY, CLOSE, FACTORIAL, END},
+        PREFIX: {NUMBER, OPEN, UNARY_MINUS},
+        NUMBER: {BINARY, CLOSE, POSTFIX, END},
+        CLOSE: {BINARY, CLOSE, POSTFIX, END},
+        POSTFIX: {BINARY, CLOSE, POSTFIX, END},
     }
 
-    def _classify(self, token: str, prev_cat: str) -> str:
+    def __init__(self, registry: OperatorRegistry):
+        self.registry = registry
+
+    def _classify(self, token: str, prev_tok) -> str:
         """Returns the token's category. Raises on unknown or malformed tokens."""
         if token[0].isdigit() or token[0] == '.':
             if token.count('.') > 1 or not any(c.isdigit() for c in token):
@@ -40,14 +45,18 @@ class SyntaxValidator:
             return self.OPEN
         if token == ')':
             return self.CLOSE
-        if token == '-':
-            return self.BINARY if prev_cat in self.OPERAND_END else self.UNARY_MINUS
-        if token == '~':
-            return self.TILDA
-        if token == '!':
-            return self.FACTORIAL
-        if token in self.BINARY_SYMBOLS:
-            return self.BINARY
+        try:
+            op = self.registry.get(token, prev_tok)
+        except ValueError:
+            op = None
+        if op is not None:
+            if isinstance(op, ops.BinaryOperator):
+                return self.BINARY
+            if op.is_postfix:
+                return self.POSTFIX
+            if self.registry.is_unary_minus(op):
+                return self.UNARY_MINUS
+            return self.PREFIX
         if token in '[]{}':
             raise ExpressionSyntaxError(f"'{token}': only round parentheses are allowed")
         raise ExpressionSyntaxError(f"unknown character '{token}'")
@@ -74,7 +83,7 @@ class SyntaxValidator:
         depth = 0  # open parentheses not yet closed
 
         for pos, token in enumerate(tokens, start=1):
-            cat = self._classify(token, prev_cat)
+            cat = self._classify(token, prev_tok)
 
             if cat == self.CLOSE and prev_cat == self.OPEN:
                 raise ExpressionSyntaxError(f"empty parentheses (token {pos})")

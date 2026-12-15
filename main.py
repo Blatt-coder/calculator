@@ -1,9 +1,33 @@
+from calculator import Calculator
 from expression_syntax_error import ExpressionSyntaxError
 from syntax_validator import SyntaxValidator
-from expression_handler import ExpressionHandler
+from expression_handler import Evaluator
+from tokenizer import Tokenizer
+import operators as ops
+from operator_registry import OperatorRegistry
+
+
+def build_registry() -> OperatorRegistry:
+    """The only place in the project that lists the operators."""
+    return OperatorRegistry(
+        operators=[
+            ops.AddOperator(), ops.MultiplyOperator(), ops.DivideOperator(),
+            ops.PowerOperator(), ops.ModuloOperator(), ops.MaxOperator(),
+            ops.MinOperator(), ops.AvgOperator(), ops.TildaOperator(),
+            ops.FactorialOperator(),
+        ],
+        binary_minus=ops.SubOperator(),
+        unary_minus=ops.SubUnaryOperator(),
+        sign_minus=ops.SignOperator(),
+    )
+
 
 if __name__ == "__main__":
-    validator = SyntaxValidator()
+    registry = build_registry()
+    tokenizer = Tokenizer()
+    validator = SyntaxValidator(registry)
+    evaluator = Evaluator(registry)
+    calculator = Calculator(tokenizer, evaluator, validator)
     while True:
         try:
             expr = input("(ctrl+d to exit) \nenter the expression you wish to calculate:  ")
@@ -12,9 +36,6 @@ if __name__ == "__main__":
             break
 
         try:
-            eh = ExpressionHandler(expr)
-            tokens = eh.tokenize(expr)
-            validator.validate(tokens)
-            print(eh.evaluate(tokens))
+            calculator.calculate(expr)
         except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
             print(f"Error: {e}")

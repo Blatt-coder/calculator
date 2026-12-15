@@ -1,18 +1,18 @@
 
 import pytest
 
-from expression_handler import ExpressionHandler
+from expression_handler import Evaluator
 from syntax_validator import SyntaxValidator
 from expression_syntax_error import ExpressionSyntaxError
+from tokenizer import Tokenizer
+from main import build_registry
 
+registry = build_registry()
 
 def calculate(expression):
-    """Runs the full pipeline: tokenize -> validate -> evaluate."""
-    handler = ExpressionHandler(expression)
-    tokens = handler.tokenize(expression)
-    SyntaxValidator().validate(tokens)
-    return handler.evaluate(tokens)
-
+    tokens = Tokenizer().tokenize(expression)
+    SyntaxValidator(registry).validate(tokens)
+    return Evaluator(registry).evaluate(tokens)
 
 
 # 1. Invalid inputs (5)
