@@ -9,7 +9,8 @@ from tokenizer import Tokenizer
 from main import build_registry
 
 registry = build_registry()
-calculator = Calculator(Tokenizer(), Evaluator(registry), SyntaxValidator(registry))
+calculator = Calculator(Tokenizer(),
+                        Evaluator(registry), SyntaxValidator(registry))
 
 
 def calculate(expression):
@@ -17,7 +18,6 @@ def calculate(expression):
 
 
 # 1. Invalid inputs (5)
-
 def test_two_binary_operators_in_a_row():
     with pytest.raises(ExpressionSyntaxError):
         calculate("3^*2")
@@ -43,9 +43,7 @@ def test_forbidden_symbol():
         calculate("5 # 2")
 
 
-
 # 2. Simple expressions (15)
-
 def test_basic_arithmetic():
     assert calculate("2+3") == 5
     assert calculate("7-4") == 3
@@ -76,9 +74,7 @@ def test_three_kinds_of_minus():
     assert calculate("2*-3") == -6
 
 
-
 # 3. Complex expressions (20), each at least 20 characters
-
 def test_complex_examples_from_assignment():
     assert calculate("2 + --(3 + 4) * 2^2 - 6/3") == 28
     assert calculate("((2 + 3) * 4) - (6 / 2) + 5^2") == 42
@@ -108,9 +104,7 @@ def test_complex_decimals_and_nesting():
     assert calculate("(1 + 2 + 3 + 4) ! / 10 ! + 0.5") == 1.5
 
 
-
 # 4. Edge cases - valid
-
 def test_equal_priority():
     assert calculate("8 / 4 / 2") == 1     # left to right
     assert calculate("10 - 4 - 3") == 3    # left to right
@@ -145,9 +139,7 @@ def test_nested_parentheses_and_whitespace():
     assert calculate("  2\t+\t3  ") == 5
 
 
-
 # 5. Edge cases - syntax errors (table from the assignment)
-
 def test_invalid_plus():
     with pytest.raises(ExpressionSyntaxError):
         calculate("+2")
@@ -188,9 +180,7 @@ def test_invalid_number():
         calculate("1.2.3")
 
 
-
 # 6. Edge cases - math errors
-
 def test_division_by_zero():
     with pytest.raises(ZeroDivisionError):
         calculate("2/0")

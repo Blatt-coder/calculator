@@ -2,6 +2,7 @@ import operators as ops
 from expression_syntax_error import ExpressionSyntaxError
 from operator_registry import OperatorRegistry
 
+
 class SyntaxValidator:
     START = "start"
     NUMBER = "number"
@@ -32,7 +33,8 @@ class SyntaxValidator:
         self.registry = registry
 
     def _classify(self, token: str, prev_tok) -> str:
-        """Returns the token's category. Raises on unknown or malformed tokens."""
+        """Returns the token's category.
+        Raises on unknown or malformed tokens."""
         if token[0].isdigit() or token[0] == '.':
             if token.count('.') > 1 or not any(c.isdigit() for c in token):
                 raise ExpressionSyntaxError(f"'{token}' is not a valid number")
@@ -54,7 +56,8 @@ class SyntaxValidator:
                 return self.UNARY_MINUS
             return self.PREFIX
         if token in '[]{}':
-            raise ExpressionSyntaxError(f"'{token}': only round parentheses are allowed")
+            raise ExpressionSyntaxError(f"'{token}': "
+                                        f"only round parentheses are allowed")
         raise ExpressionSyntaxError(f"unknown character '{token}'")
 
     def _describe(self, cat: str, token: str) -> str:
@@ -85,7 +88,8 @@ class SyntaxValidator:
                 raise ExpressionSyntaxError(f"empty parentheses (token {pos})")
             if cat not in self.ALLOWED_AFTER[prev_cat]:
                 raise ExpressionSyntaxError(
-                    f"'{token}' can't come after {self._describe(prev_cat, prev_tok)} (token {pos})"
+                    f"'{token}' can't come after "
+                    f"{self._describe(prev_cat, prev_tok)} (token {pos})"
                 )
 
             if cat == self.OPEN:
@@ -99,7 +103,8 @@ class SyntaxValidator:
 
         if self.END not in self.ALLOWED_AFTER[prev_cat]:
             raise ExpressionSyntaxError(
-                f"expression can't end with {self._describe(prev_cat, prev_tok)}"
+                f"expression can't end with"
+                f" {self._describe(prev_cat, prev_tok)}"
             )
         if depth > 0:
             raise ExpressionSyntaxError(f"{depth} unmatched '('")

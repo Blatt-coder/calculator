@@ -22,7 +22,8 @@ class Tokenizer:
         tokens = []
         expression = ''.join(expression.split())
         num_buffer = ""
-        tokens.append(None) # make tokens[0] None to later enable unary sub check
+        tokens.append(None)
+        # make tokens[0] None to later enable unary sub check
         for char in expression:
             if char.isdigit() or char == '.':
                 num_buffer += char

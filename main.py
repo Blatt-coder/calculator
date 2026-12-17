@@ -30,9 +30,11 @@ if __name__ == "__main__":
     calculator = Calculator(tokenizer, evaluator, validator)
     while True:
         try:
-            expr = input("(ctrl+d to exit) \nenter the expression you wish to calculate:  ")
+            expr = input("(ctrl+d to exit) "
+                         "\nenter the expression you wish to calculate:  ")
         except (EOFError, KeyboardInterrupt):
-            print("\nGoodbye")  # \n because the cursor is still on the prompt line
+            print("\nGoodbye")
+            # \n because the cursor is still on the prompt line
             break
 
         try:
