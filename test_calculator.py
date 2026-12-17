@@ -126,6 +126,12 @@ def test_minus_sequences():
     assert calculate("2 ^ -2") == 0.25
 
 
+def test_unary_minus_sequences():
+    assert calculate("--2^2") == 4      # -(-(2^2))
+    assert calculate("--3!") == 6       # -(-(3!))
+    assert calculate("-5-3*5") == -20   # second minus is subtraction
+
+
 def test_tilde_with_factorial():
     assert calculate("~-3") == 3
     assert calculate("~(-3)!") == 6        # (~(-3))!

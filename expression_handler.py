@@ -39,6 +39,7 @@ class Evaluator:
     def evaluate(self, tokens: list) -> float:
         operator_stack = stack.Stack()
         operand_stack = stack.Stack()
+        prev_op = None # last operator read, needed to resolve '-'
         for i in range(1, len(tokens)):
             token = tokens[i]
             if Tokenizer.is_number(token):
@@ -53,7 +54,8 @@ class Evaluator:
                     self.calc(operator_stack.pop(), operand_stack)
                 operator_stack.pop()  # discard the '('
             else:
-                cur_op = self.registry.get(token, tokens[i - 1])
+                cur_op = self.registry.get(token, tokens[i - 1], prev_op)
+                prev_op = cur_op
                 if isinstance(cur_op, ops.UnaryOperator) and not cur_op.is_postfix:
                     operator_stack.push(cur_op)  # prefix: operand not read yet
                 else:
