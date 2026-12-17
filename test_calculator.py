@@ -1,6 +1,7 @@
 
 import pytest
 
+from calculator import Calculator
 from expression_handler import Evaluator
 from syntax_validator import SyntaxValidator
 from expression_syntax_error import ExpressionSyntaxError
@@ -8,11 +9,11 @@ from tokenizer import Tokenizer
 from main import build_registry
 
 registry = build_registry()
+calculator = Calculator(Tokenizer(), Evaluator(registry), SyntaxValidator(registry))
+
 
 def calculate(expression):
-    tokens = Tokenizer().tokenize(expression)
-    SyntaxValidator(registry).validate(tokens)
-    return Evaluator(registry).evaluate(tokens)
+    return calculator.calculate(expression)
 
 
 # 1. Invalid inputs (5)

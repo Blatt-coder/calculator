@@ -9,9 +9,9 @@ class Calculator:
         self.evaluator = evaluator
         self.syntax_validator = syntax_validator
 
-    def calculate(self, expression: str):
+    def calculate(self, expression: str) -> float:
         tokens = self.tokenizer.tokenize(expression)
         self.syntax_validator.validate(tokens)
-        print(self.evaluator.evaluate(tokens))
+        return self.evaluator.evaluate(tokens)
 
 

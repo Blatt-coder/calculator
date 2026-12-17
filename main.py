@@ -36,6 +36,6 @@ if __name__ == "__main__":
             break
 
         try:
-            calculator.calculate(expr)
+            print(calculator.calculate(expr))
         except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
             print(f"Error: {e}")

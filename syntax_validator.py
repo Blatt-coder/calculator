@@ -9,13 +9,9 @@ class SyntaxValidator:
     CLOSE = ")"
     BINARY = "binary"
     UNARY_MINUS = "unary minus"
-    PREFIX = "~"
-    POSTFIX = "!"
+    PREFIX = "prefix"
+    POSTFIX = "postfix"
     END = "end"
-    BINARY_SYMBOLS = {'+', '*', '/', '^', '%', '$', '&', '@'}
-
-    # categories that finish an operand: a '-' after these is binary
-    OPERAND_END = {NUMBER, CLOSE, POSTFIX}
 
     # categories that can begin an operand
     OPERAND_START = {NUMBER, OPEN, UNARY_MINUS, PREFIX}
