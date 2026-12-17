@@ -13,7 +13,7 @@ class Operator(ABC):
 
     @property
     @abstractmethod
-    def associativity(self) -> str: #binary operators (except ^), '!' are left associative
+    def associativity(self) -> str: #binary operators, '!' are left associative
         pass                        # unary operators are usually right associative
 
     def _validate_numbers(self, *args):
@@ -82,7 +82,6 @@ class DivideOperator(BinaryOperator):
         return op1 / op2
 
 class PowerOperator(BinaryOperator):
-    associativity = "right"
     priority = 3
     symbol = '^'
     def _calculate(self, op1: float, op2: float) -> float:

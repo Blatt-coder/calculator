@@ -87,7 +87,7 @@ def test_complex_examples_from_assignment():
 
 
 def test_complex_priorities():
-    assert calculate("2 ^ 3 ^ 2 - 100 * (4 $ 5)") == 12
+    assert calculate("2 ^ 3 ^ 2 - 100 * (4 $ 5)") == -436
     assert calculate("(5 @ 15) * 2 - 3! + ~(2 ^ 2)") == 10
     assert calculate("-2 ^ 2 + (3 & 7) * 4 - 1") == 7
     assert calculate("((1 + 2) * (3 + 4)) % 5 + 10") == 11
@@ -104,7 +104,7 @@ def test_complex_priorities():
 def test_complex_decimals_and_nesting():
     assert calculate("1.5 * 4 + 0.25 * 8 - 2.5 / 0.5") == 3
     assert calculate("((((2 + 3)))) * ((1 + 1) ^ 3)") == 40
-    assert calculate("3 + 4 * 2 / (1 - 5) ^ 2 ^ 3") == 3.0001220703125
+    assert calculate("3 + 4 * 2 / (1 - 5) ^ 2 ^ 3") == 3.001953125
     assert calculate("(1 + 2 + 3 + 4) ! / 10 ! + 0.5") == 1.5
 
 
@@ -115,7 +115,7 @@ def test_equal_priority():
     assert calculate("8 / 4 / 2") == 1     # left to right
     assert calculate("10 - 4 - 3") == 3    # left to right
     assert calculate("3 $ 1 & 2") == 2     # (3 $ 1) & 2
-    assert calculate("2 ^ 3 ^ 2") == 512   # ^ is right to left
+    assert calculate("2 ^ 3 ^ 2") == 64   # ^ is left to right
 
 
 def test_minus_sequences():
@@ -124,6 +124,12 @@ def test_minus_sequences():
     assert calculate("-2 ^ 2") == -4
     assert calculate("(-2) ^ 2") == 4
     assert calculate("2 ^ -2") == 0.25
+
+
+def test_unary_minus_sequences():
+    assert calculate("--2^2") == 4      # -(-(2^2))
+    assert calculate("--3!") == 6       # -(-(3!))
+    assert calculate("-5-3*5") == -20   # second minus is subtraction
 
 
 def test_tilde_with_factorial():

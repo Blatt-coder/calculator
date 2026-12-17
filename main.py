@@ -37,5 +37,7 @@ if __name__ == "__main__":
 
         try:
             print(calculator.calculate(expr))
-        except (ExpressionSyntaxError, ValueError, ZeroDivisionError, OverflowError) as e:
-            print(f"Error: {e}")
+        except ExpressionSyntaxError as e:
+            print(f"Syntax error: {e}")
+        except (ValueError, ZeroDivisionError, OverflowError) as e:
+            print(f"Math error: {e}")

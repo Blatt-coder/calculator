@@ -18,10 +18,10 @@ class OperatorRegistry:
         self._unary_minus = unary_minus
         self._sign_minus = sign_minus
 
-    def get(self, token: str, prev_token) -> ops.Operator:
+    def get(self, token: str, prev_token, prev_op=None) -> ops.Operator:
         """returns the operator a token stands for. prev_token is needed to resolve '-'"""
         if token == self._minus_symbol:
-            return self._resolve_minus(prev_token)
+            return self._resolve_minus(prev_token, prev_op)
         op = self._by_symbol.get(token)
         if op is None:
             raise ValueError(f"token '{token}' is not recognized")
@@ -36,9 +36,11 @@ class OperatorRegistry:
         op = self._by_symbol.get(token)
         return isinstance(op, ops.UnaryOperator) and op.is_postfix
 
-    def _resolve_minus(self, prev_token) -> ops.Operator:
+    def _resolve_minus(self, prev_token, prev_op) -> ops.Operator:
         if self.ends_operand(prev_token):
             return self._binary_minus    # 3-2
+        if prev_token == self._minus_symbol and prev_op is self._unary_minus:
+            return self._unary_minus    # ---4, run of unary minuses stays unary
         if prev_token is None or prev_token == '(':
             return self._unary_minus    # -2^2, (-3)
         return self._sign_minus          # 2*-3
