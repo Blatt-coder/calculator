@@ -4,6 +4,8 @@ from operator_registry import OperatorRegistry
 
 
 class SyntaxValidator:
+    # Token categories. The grammar is defined in terms of these, not of
+    # specific symbols, so new operators fit in without changing it.
     START = "start"
     NUMBER = "number"
     OPEN = "("
@@ -50,7 +52,7 @@ class SyntaxValidator:
         if op is not None:
             if isinstance(op, ops.BinaryOperator):
                 return self.BINARY
-            if op.is_postfix:
+            if isinstance(op, ops.UnaryOperator) and op.is_postfix:
                 return self.POSTFIX
             if self.registry.is_unary_minus(op):
                 return self.UNARY_MINUS
@@ -73,7 +75,19 @@ class SyntaxValidator:
         return f"'{token}'"
 
     def validate(self, tokens: list) -> None:
-        """Raises ExpressionSyntaxError if the tokens break a grammar rule."""
+        """
+        Raise ExpressionSyntaxError if the tokens break a grammar rule.
+        Checks, in order: that the expression isn't empty, that every
+        token is a known symbol or a well-formed number, that each token
+        may follow the one before it, that parentheses are balanced and
+        never empty, and that the expression doesn't end with an operator.
+        Args:
+            tokens: Tokens from Tokenizer.tokenize. A leading None (start
+                marker) is ignored.
+        Raises:
+            ExpressionSyntaxError: Describes the first rule broken and
+                the token's position.
+        """
         tokens = [t for t in tokens if t is not None]
         if not tokens:
             raise ExpressionSyntaxError("empty expression")

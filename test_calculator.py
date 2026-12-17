@@ -13,6 +13,9 @@ calculator = Calculator(Tokenizer(),
                         Evaluator(registry), SyntaxValidator(registry))
 
 
+"""file contains unit tests of all sorts"""
+
+
 def calculate(expression):
     return calculator.calculate(expression)
 

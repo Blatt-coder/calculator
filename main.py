@@ -23,6 +23,7 @@ def build_registry() -> OperatorRegistry:
 
 
 if __name__ == "__main__":
+    """builds all parts required for calculation"""
     registry = build_registry()
     tokenizer = Tokenizer()
     validator = SyntaxValidator(registry)

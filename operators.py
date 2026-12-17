@@ -12,6 +12,8 @@ class Operator(ABC):
     @property
     @abstractmethod
     def symbol(self) -> str:
+        """each operator has unique symbol
+        apart from the 3 minuses"""
         pass
 
     @property
@@ -22,6 +24,9 @@ class Operator(ABC):
         pass
 
     def _validate_numbers(self, *args):
+        """makes sure operands are actual legal operands.
+        calculator makes no use of this function, kept it
+        for when I was testing separate operators"""
         for arg in args:
             if not isinstance(arg, (int, float)) or isinstance(arg, bool):
                 raise TypeError(f"Operator '{self.symbol}' "
@@ -40,6 +45,8 @@ class BinaryOperator(Operator):
 
     @abstractmethod
     def _calculate(self, op1: float, op2: float) -> float:
+        """every operator overrides this method with
+        their own logic"""
         pass
 
 
@@ -54,6 +61,8 @@ class UnaryOperator(Operator):
 
     @abstractmethod
     def _calculate(self, op1: float) -> float:
+        """every operator overrides this method with
+        their own logic"""
         pass
 
 
