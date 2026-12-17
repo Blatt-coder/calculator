@@ -5,7 +5,7 @@ class Stack:
     def empty(self):
         return len(self.stack) == 0
 
-    def push(self,value):
+    def push(self, value):
         self.stack.append(value)
 
     def pop(self):

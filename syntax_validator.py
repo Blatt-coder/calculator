@@ -2,7 +2,10 @@ import operators as ops
 from expression_syntax_error import ExpressionSyntaxError
 from operator_registry import OperatorRegistry
 
+
 class SyntaxValidator:
+    # Token categories. The grammar is defined in terms of these, not of
+    # specific symbols, so new operators fit in without changing it.
     START = "start"
     NUMBER = "number"
     OPEN = "("
@@ -32,7 +35,8 @@ class SyntaxValidator:
         self.registry = registry
 
     def _classify(self, token: str, prev_tok) -> str:
-        """Returns the token's category. Raises on unknown or malformed tokens."""
+        """Returns the token's category.
+        Raises on unknown or malformed tokens."""
         if token[0].isdigit() or token[0] == '.':
             if token.count('.') > 1 or not any(c.isdigit() for c in token):
                 raise ExpressionSyntaxError(f"'{token}' is not a valid number")
@@ -48,13 +52,14 @@ class SyntaxValidator:
         if op is not None:
             if isinstance(op, ops.BinaryOperator):
                 return self.BINARY
-            if op.is_postfix:
+            if isinstance(op, ops.UnaryOperator) and op.is_postfix:
                 return self.POSTFIX
             if self.registry.is_unary_minus(op):
                 return self.UNARY_MINUS
             return self.PREFIX
         if token in '[]{}':
-            raise ExpressionSyntaxError(f"'{token}': only round parentheses are allowed")
+            raise ExpressionSyntaxError(f"'{token}': "
+                                        f"only round parentheses are allowed")
         raise ExpressionSyntaxError(f"unknown character '{token}'")
 
     def _describe(self, cat: str, token: str) -> str:
@@ -70,7 +75,19 @@ class SyntaxValidator:
         return f"'{token}'"
 
     def validate(self, tokens: list) -> None:
-        """Raises ExpressionSyntaxError if the tokens break a grammar rule."""
+        """
+        Raise ExpressionSyntaxError if the tokens break a grammar rule.
+        Checks, in order: that the expression isn't empty, that every
+        token is a known symbol or a well-formed number, that each token
+        may follow the one before it, that parentheses are balanced and
+        never empty, and that the expression doesn't end with an operator.
+        Args:
+            tokens: Tokens from Tokenizer.tokenize. A leading None (start
+                marker) is ignored.
+        Raises:
+            ExpressionSyntaxError: Describes the first rule broken and
+                the token's position.
+        """
         tokens = [t for t in tokens if t is not None]
         if not tokens:
             raise ExpressionSyntaxError("empty expression")
@@ -85,7 +102,8 @@ class SyntaxValidator:
                 raise ExpressionSyntaxError(f"empty parentheses (token {pos})")
             if cat not in self.ALLOWED_AFTER[prev_cat]:
                 raise ExpressionSyntaxError(
-                    f"'{token}' can't come after {self._describe(prev_cat, prev_tok)} (token {pos})"
+                    f"'{token}' can't come after "
+                    f"{self._describe(prev_cat, prev_tok)} (token {pos})"
                 )
 
             if cat == self.OPEN:
@@ -99,7 +117,8 @@ class SyntaxValidator:
 
         if self.END not in self.ALLOWED_AFTER[prev_cat]:
             raise ExpressionSyntaxError(
-                f"expression can't end with {self._describe(prev_cat, prev_tok)}"
+                f"expression can't end with"
+                f" {self._describe(prev_cat, prev_tok)}"
             )
         if depth > 0:
             raise ExpressionSyntaxError(f"{depth} unmatched '('")
