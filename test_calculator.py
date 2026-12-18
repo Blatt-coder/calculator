@@ -183,6 +183,17 @@ def test_invalid_number():
         calculate("1.2.3")
 
 
+def test_space_between_numbers():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3   4")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3 .5")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3. 5")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("1\t2")
+
+
 # 6. Edge cases - math errors
 def test_division_by_zero():
     with pytest.raises(ZeroDivisionError):
