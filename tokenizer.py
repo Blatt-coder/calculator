@@ -14,23 +14,22 @@ class Tokenizer:
 
     def tokenize(self, expression: str) -> list:
         """
-        1. remove white space
-        2. separate expression into tokens
-        3. make sure tokens regard the whole operand number,
-        not separate digits
+        Split the expression into tokens.
+        Digits and '.' are collected into one number token.
+        Whitespace is not a token, but it ends the current number,
+        so '3 4' gives two numbers ['3', '4'] instead of '34'.
+        tokens[0] is None (start marker, used to resolve '-').
         """
-        tokens = []
-        expression = ''.join(expression.split())
+        tokens = [None]
         num_buffer = ""
-        tokens.append(None)
-        # make tokens[0] None to later enable unary sub check
         for char in expression:
             if char.isdigit() or char == '.':
                 num_buffer += char
-            else:
-                if num_buffer:
-                    tokens.append(num_buffer)
-                    num_buffer = ""
+                continue
+            if num_buffer:
+                tokens.append(num_buffer)
+                num_buffer = ""
+            if not char.isspace():
                 tokens.append(char)
         if num_buffer:
             tokens.append(num_buffer)
