@@ -43,7 +43,7 @@ def test_only_spaces_and_tabs():
 
 def test_forbidden_symbol():
     with pytest.raises(ExpressionSyntaxError):
-        calculate("5 # 2")
+        calculate("5 ? 2")
 
 
 # 2. Simple expressions (15)
@@ -229,3 +229,68 @@ def test_too_large():
         calculate("10^308*10")
     with pytest.raises(OverflowError):
         calculate("1" + "0" * 400)
+
+
+# 7. Digit sum operator '#'
+def test_digit_sum_examples_from_assignment():
+    assert calculate("123#") == 6
+    assert calculate("99##") == 9      # 99# = 18, 18# = 9
+    assert calculate("2.3#") == 5      # the '.' is skipped
+    assert calculate("-123#") == -6    # unary minus: -(123#)
+
+
+def test_digit_sum_simple():
+    assert calculate("0#") == 0
+    assert calculate("7#") == 7
+    assert calculate("100#") == 1
+    assert calculate("(12+3)#") == 6
+    assert calculate("10 #") == 1      # space before '#' is allowed
+
+
+def test_digit_sum_priorities():
+    assert calculate("123# - 1") == 5           # minus after '#' is binary
+    assert calculate("4 - --123#") == -2        # sign minuses cancel
+    assert calculate("4 - -(123#)") == 10       # parentheses force '#' first
+    assert calculate("2 ^ 12#") == 8            # '#' before '^': 2^3
+    assert calculate("12# ^ 2") == 9            # 3^2
+    assert calculate("(12+3)# * 2") == 12       # '#' before '*'
+
+
+def test_digit_sum_with_factorial_and_tilde():
+    assert calculate("5!#") == 3                # 120# = 3
+    assert calculate("123#!") == 720            # 6! = 720
+    assert calculate("~(3#)") == -3
+    assert calculate("~-12#") == 3              # (~-12)# = 12# = 3
+
+
+def test_digit_sum_big_number():
+    assert calculate("(10^20)#") == 1           # str gives '1e+20'
+
+
+def test_digit_sum_complex():
+    assert calculate("(99## + 123#) * 2 - 5!# @ 7") == 25
+    assert calculate("-(45# + 3!#) ^ 2 + 1000#") == -224
+
+
+def test_digit_sum_negative_operand():
+    with pytest.raises(ValueError):
+        calculate("(-123)#")
+    with pytest.raises(ValueError):
+        calculate("4 - -123#")      # sign minus binds first: (-123)#
+    with pytest.raises(ValueError):
+        calculate("~3#")            # same priority, left to right: (~3)#
+
+
+def test_digit_sum_syntax_errors():
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("#3")             # '#' comes after its operand
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("#")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3#2")            # number right after '#'
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("3#~")            # '~' can't come after an operand
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("(#)")
+    with pytest.raises(ExpressionSyntaxError):
+        calculate("2+#")
