@@ -14,7 +14,7 @@ def build_registry() -> OperatorRegistry:
             ops.AddOperator(), ops.MultiplyOperator(), ops.DivideOperator(),
             ops.PowerOperator(), ops.ModuloOperator(), ops.MaxOperator(),
             ops.MinOperator(), ops.AvgOperator(), ops.TildaOperator(),
-            ops.FactorialOperator(),
+            ops.FactorialOperator(), ops.DigitSumOperator()
         ],
         binary_minus=ops.SubOperator(),
         unary_minus=ops.SubUnaryOperator(),

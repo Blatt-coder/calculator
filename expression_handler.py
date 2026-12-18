@@ -54,8 +54,9 @@ class Evaluator:
                 - Binary or postfix operator:
                   first applies every stacked operator
                   that binds at least as tightly (see _should_pop). A binary
-                  operator is then pushed; a postfix operator ('!') is applied
-                  immediately, since its operand is already on the stack.
+                  operator is then pushed; a postfix operator ('!', '#')
+                  is applied immediately,
+                  since its operand is already on the stack.
             When the tokens run out, the remaining operators are applied and
             the single value left on the operand stack is the result.
             Args:

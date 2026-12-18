@@ -19,7 +19,8 @@ class Operator(ABC):
     @property
     @abstractmethod
     def associativity(self) -> str:
-        """binary operators, '!' are left associative
+        """binary operators, postfix operators ('#', '!')
+         are left associative
         unary operators are usually right associative"""
         pass
 
@@ -53,7 +54,7 @@ class BinaryOperator(Operator):
 class UnaryOperator(Operator):
     associativity = "right"
     is_postfix = False
-    # True for operators written after their operand, e.g. 3!
+    # True for operators written after their operand, e.g. 3!, 123#
 
     def apply(self, op1: float) -> float:
         self._validate_numbers(op1)
@@ -194,6 +195,23 @@ class FactorialOperator(UnaryOperator):
         for i in range(2, int(op1)+1):
             res *= i
         return float(res)
+
+
+class DigitSumOperator(UnaryOperator):
+    """Sum of the digits of a non-negative number, written after it."""
+    associativity = "left"
+    priority = 6
+    symbol = '#'
+    is_postfix = True
+
+    def _calculate(self, op1: float) -> float:
+        if op1 < 0:
+            raise ValueError(f"{self.symbol} requires a non-negative "
+                             f"number, got {op1}")
+        # Big and tiny numbers are written like '1e+20'. The exponent
+        # only adds zeros, so only the part before 'e' is summed.
+        num = str(op1).split('e')[0]
+        return float(sum(int(c) for c in num if c.isdigit()))
 
 
 class SignOperator(UnaryOperator):
