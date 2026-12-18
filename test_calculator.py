@@ -43,7 +43,7 @@ def test_only_spaces_and_tabs():
 
 def test_forbidden_symbol():
     with pytest.raises(ExpressionSyntaxError):
-        calculate("5 # 2")
+        calculate("5 ? 2")
 
 
 # 2. Simple expressions (15)
