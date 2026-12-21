@@ -294,3 +294,11 @@ def test_digit_sum_syntax_errors():
         calculate("(#)")
     with pytest.raises(ExpressionSyntaxError):
         calculate("2+#")
+
+
+# 8. Float rounding
+def test_float_noise_is_rounded():
+    assert calculate("0.1 + 0.2") == 0.3
+    assert calculate("1.1 * 3") == 3.3
+    assert calculate("0.1 * 3 - 0.3") == 0
+    assert calculate("(0.1 + 0.2)#") == 3

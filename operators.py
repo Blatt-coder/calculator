@@ -1,4 +1,10 @@
 from abc import ABC, abstractmethod
+# Digits kept after the decimal point.
+# Floats can't store most decimals exactly,
+# so 0.1+0.2 gives 0.30000000000000004
+# rounding to this many places removes that noise.
+# Numbers smaller than 0.00000000005 become 0.
+DECIMAL_PLACES = 10
 
 
 class Operator(ABC):
@@ -210,7 +216,7 @@ class DigitSumOperator(UnaryOperator):
                              f"number, got {op1}")
         # Big and tiny numbers are written like '1e+20'. The exponent
         # only adds zeros, so only the part before 'e' is summed.
-        num = str(op1).split('e')[0]
+        num = str(round(op1, DECIMAL_PLACES)).split('e')[0]
         return float(sum(int(c) for c in num if c.isdigit()))
 
 
