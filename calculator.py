@@ -1,7 +1,6 @@
 from syntax_validator import SyntaxValidator
 from expression_handler import Evaluator
 from tokenizer import Tokenizer
-from operators import DECIMAL_PLACES
 
 
 class Calculator:
@@ -16,5 +15,4 @@ class Calculator:
         """function we call in main to calculate given expression"""
         tokens = self.tokenizer.tokenize(expression)
         self.syntax_validator.validate(tokens)
-        res = self.evaluator.evaluate(tokens)
-        return round(res, DECIMAL_PLACES)
+        return self.evaluator.evaluate(tokens)
