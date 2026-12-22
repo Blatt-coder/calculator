@@ -133,12 +133,13 @@ specific symbols, so they don't need to change.
 
 ## Design decisions and known limitations
 
-- **Float rounding.** Floats can't store most decimals exactly, so
-  `0.1+0.2` is really `0.30000000000000004`. Results, and the input to `#`,
-  are rounded to 10 decimal places, so `0.1+0.2 = 0.3` and
-  `(0.1+0.2)# = 3`. The cost: any number smaller than 0.00000000005 is
-  shown as 0, and results keep at most 10 decimal places
-  (`1/3 = 0.3333333333`).
+- **No float  rounding**, Floats can't store most decimals exactly, so
+  `0.1+0.2` gives `0.30000000000000004`. Results are deliberately not
+  rounded: rounding would hide this noise, but it would also change correct
+  results, for example by turning very small numbers into 0 or cutting long
+  decimals. Keeping Python's full float precision gives the user the most
+  accurate result a float allows. One side effect is that `#` also sums the
+  noise digits, so `(0.1+0.2)#` gives 7.
 - **`0^0 = 1`**, following Python's convention.
 - **Unary minus and `$ & @ %`.** The unary minus has priority 1, so
   `-3@2` is `-(3@2) = -2.5`, not `(-3)@2`.
